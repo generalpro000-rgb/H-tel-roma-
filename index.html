@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roma Hotel - Booking System</title>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark: #121212;
+            --glass: rgba(0, 0, 0, 0.75);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #fff;
+            background-color: #000;
+        }
+
+        /* نظام الصور الخلفية تلقائية التصفح */
+        #bg-slider {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .slide.active { opacity: 0.5; }
+
+        /* حاوية البرنامج الرئيسية */
+        .container {
+            background: var(--glass);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--gold);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .logo-text {
+            font-size: 35px;
+            font-weight: bold;
+            color: var(--gold);
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--gold);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #fff;
+            color: #333;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .total-box {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px dashed var(--gold);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .total-box span {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .btn-receipt { background: var(--gold); color: #000; }
+        .btn-receipt:hover { background: #b8962d; }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* تصميم الوصل */
+        #receipt-area {
+            display: none;
+            background: #fff;
+            color: #000;
+            padding: 30px;
+            border-radius: 5px;
+            margin-top: 25px;
+            position: relative;
+            text-align: left;
+            border: 10px double #eee;
+        }
+
+        .receipt-logo {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #000;
+            border-bottom: 2px solid #000;
+            margin-bottom: 20px;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stamp-area {
+            margin-top: 30px;
+            text-align: right;
+        }
+
+        .stamp-circle {
+            display: inline-block;
+            border: 3px solid var(--gold);
+            color: var(--gold);
+            padding: 10px;
+            border-radius: 50%;
+            font-weight: bold;
+            transform: rotate(-15deg);
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #receipt-area, #receipt-area * { visibility: visible; }
+            #receipt-area { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="bg-slider">
+    <div class="slide active" style="background-image: url('photo1.jpg')"></div>
+    <div class="slide" style="background-image: url('photo2.jpg')"></div>
+    <div class="slide" style="background-image: url('photo3.jpg')"></div>
+</div>
+
+<div class="container">
+    <div class="logo-text">ROMA HOTEL</div>
+
+    <div class="input-group">
+        <label>Customer Name</label>
+        <input type="text" id="custName" placeholder="Full Name">
+    </div>
+
+    <div class="input-group">
+        <label>Number of Guests</label>
+        <input type="number" id="guests" min="1" value="1">
+    </div>
+
+    <div class="input-group">
+        <label>Room Type</label>
+        <select id="roomType" onchange="calculate()">
+            <option value="50">Single Room (50 TND)</option>
+            <option value="80">Double Room (80 TND)</option>
+            <option value="120">Triple Room (120 TND)</option>
+            <option value="160">Quadruple Room (160 TND)</option>
+            <option value="200">Family Room (200 TND)</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label>Number of Days</label>
+        <input type="number" id="days" min="1" value="1" onchange="calculate()">
+    </div>
+
+    <div class="total-box">
+        Total Amount: <span id="totalVal">50</span> TND
+    </div>
+
+    <button class="btn-receipt" onclick="showReceipt()">Generate Receipt</button>
+    
+    <a href="https://wa.me/21628989927" target="_blank" class="btn-whatsapp" style="height: 45px; border-radius: 8px;">
+        WhatsApp Business
+    </a>
+
+    <div id="receipt-area">
+        <div class="receipt-logo">ROMA HOTEL</div>
+        <div id="receipt-details"></div>
+        <div class="stamp-area">
+            <p>Authorized Signature</p>
+            <div class="stamp-circle">ROMA HOTEL</div>
+        </div>
+        <button onclick="window.print()" style="margin-top:15px; background:#000; color:#fff;">Print / Save PDF</button>
+    </div>
+</div>
+
+<script>
+    // تغيير صور الخلفية تلقائياً كل 5 ثواني
+    const slides = document.querySelectorAll('.slide');
+    let current = 0;
+    setInterval(() => {
+        slides[current].classList.remove('active');
+        current = (current + 1) % slides.length;
+        slides[current].classList.add('active');
+    }, 5000);
+
+    // حساب السعر
+    function calculate() {
+        let price = document.getElementById('roomType').value;
+        let days = document.getElementById('days').value;
+        document.getElementById('totalVal').innerText = price * days;
+    }
+
+    // عرض الوصل
+    function showReceipt() {
+        const name = document.getElementById('custName').value;
+        if(!name) { alert("Please enter the name"); return; }
+
+        const guests = document.getElementById('guests').value;
+        const
