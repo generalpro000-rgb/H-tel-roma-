@@ -7,14 +7,12 @@
     <style>
         :root {
             --gold: #d4af37;
-            --dark: #000;
-            --glass: rgba(0, 0, 0, 0.85);
+            --glass: rgba(0, 0, 0, 0.9);
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', Arial, sans-serif;
             margin: 0;
-            padding: 0;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -23,27 +21,19 @@
             background: #000;
         }
 
-        /* نظام الصور الخلفية تلقائية التصفح */
         #bg-slider {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0; width: 100%; height: 100%;
             z-index: -1;
         }
 
         .slide {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            background-size: cover;
-            background-position: center;
-            opacity: 0;
-            transition: opacity 2s ease-in-out;
+            position: absolute; width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+            opacity: 0; transition: opacity 2s ease-in-out;
         }
 
-        .slide.active { opacity: 0.6; }
+        .slide.active { opacity: 0.5; }
 
         .container {
             background: var(--glass);
@@ -51,79 +41,54 @@
             border-radius: 15px;
             border: 1px solid var(--gold);
             width: 90%;
-            max-width: 420px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 400px;
             text-align: center;
-            margin: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
         }
 
         .logo-text {
-            font-size: 30px;
-            font-weight: bold;
-            color: var(--gold);
-            text-transform: uppercase;
-            margin-bottom: 20px;
-            border-bottom: 2px solid var(--gold);
-            display: inline-block;
+            font-size: 26px; font-weight: bold; color: var(--gold);
+            text-transform: uppercase; margin-bottom: 20px;
+            border-bottom: 2px solid var(--gold); display: inline-block;
         }
 
         .input-group { text-align: left; margin-bottom: 12px; }
-        label { display: block; margin-bottom: 5px; font-size: 12px; color: var(--gold); text-transform: uppercase; font-weight: bold; }
+        label { display: block; margin-bottom: 5px; font-size: 11px; color: var(--gold); font-weight: bold; text-transform: uppercase; }
         
         input, select {
-            width: 100%;
-            padding: 10px;
-            border-radius: 6px;
-            border: 1px solid #444;
-            background: #fff;
-            color: #333;
-            font-size: 15px;
-            box-sizing: border-box;
+            width: 100%; padding: 10px; border-radius: 6px;
+            border: 1px solid #444; background: #fff; color: #333;
+            font-size: 14px; box-sizing: border-box;
         }
+
+        input:read-only { background-color: #f0f0f0; }
 
         .total-box {
             background: rgba(212, 175, 55, 0.15);
-            border: 1px dashed var(--gold);
-            padding: 12px;
-            margin: 15px 0;
-            border-radius: 6px;
+            border: 1px dashed var(--gold); padding: 12px;
+            margin: 15px 0; border-radius: 6px;
         }
 
         .total-box span { font-size: 22px; font-weight: bold; color: var(--gold); }
 
-        button {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 16px;
-            margin-bottom: 8px;
+        button, .btn-confirm {
+            width: 100%; padding: 12px; border: none; border-radius: 6px;
+            font-weight: bold; cursor: pointer; font-size: 15px; margin-bottom: 10px;
+            display: block; text-decoration: none; text-align: center;
         }
 
         .btn-receipt { background: var(--gold); color: #000; }
-        .btn-whatsapp { background: #25D366; color: white; text-decoration: none; display: flex; align-items: center; justify-content: center; height: 45px; border-radius: 6px; font-weight: bold; }
+        .btn-confirm { background: #25D366; color: white; margin-top: 15px; }
 
-        /* تصميم الوصل الاحترافي */
         #receipt-area {
-            display: none;
-            background: #fff;
-            color: #000;
-            padding: 20px;
-            border-radius: 4px;
-            margin-top: 20px;
-            text-align: left;
-            border: 2px solid #000;
+            display: none; background: #fff; color: #000;
+            padding: 20px; margin-top: 20px; border: 2px solid #000; text-align: left;
         }
 
         .receipt-header { text-align: center; margin-bottom: 15px; }
-        .receipt-header img { width: 50px; }
-        .receipt-title { font-size: 18px; font-weight: bold; border-bottom: 2px solid #000; padding-bottom: 5px; margin-top: 5px; }
-
-        .receipt-row { display: flex; justify-content: space-between; margin-bottom: 8px; border-bottom: 1px solid #eee; font-size: 14px; }
-        .stamp { text-align: right; margin-top: 15px; }
-        .stamp img { width: 60px; transform: rotate(-10deg); }
+        .receipt-header img { width: 45px; }
+        .receipt-title { font-size: 17px; font-weight: bold; border-bottom: 2px solid #000; }
+        .receipt-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; border-bottom: 1px solid #eee; }
 
         @media print {
             body * { visibility: hidden; }
@@ -138,7 +103,6 @@
     <div class="slide active" style="background-image: url('1000010696.jpg')"></div>
     <div class="slide" style="background-image: url('1000010687.jpg')"></div>
     <div class="slide" style="background-image: url('1000010681.jpg')"></div>
-    <div class="slide" style="background-image: url('1000010686.jpg')"></div>
 </div>
 
 <div class="container">
@@ -150,24 +114,29 @@
     </div>
 
     <div class="input-group">
-        <label>Arrival Date (Check-in)</label>
+        <label>Customer Phone Number</label>
+        <input type="tel" id="custPhone" placeholder="Ex: +216 12345678">
+    </div>
+
+    <div class="input-group">
+        <label>Check-in Date</label>
         <input type="date" id="arrivalDate">
     </div>
 
     <div class="input-group">
-        <label>Number of Guests</label>
-        <input type="number" id="guests" min="1" value="1">
+        <label>Room Type</label>
+        <select id="roomType" onchange="updateRoomDetails()">
+            <option value="50" data-guests="1">Single Room (50 TND)</option>
+            <option value="80" data-guests="2">Double Room (80 TND)</option>
+            <option value="120" data-guests="3">Triple Room (120 TND)</option>
+            <option value="160" data-guests="4">Quadruple Room (160 TND)</option>
+            <option value="200" data-guests="5">Family Room (200 TND)</option>
+        </select>
     </div>
 
     <div class="input-group">
-        <label>Room Type</label>
-        <select id="roomType" onchange="calculate()">
-            <option value="50">Single Room (50 TND)</option>
-            <option value="80">Double Room (80 TND)</option>
-            <option value="120">Triple Room (120 TND)</option>
-            <option value="160">Quadruple Room (160 TND)</option>
-            <option value="200">Family Room (200 TND)</option>
-        </select>
+        <label>Number of Guests</label>
+        <input type="number" id="guests" value="1" readonly>
     </div>
 
     <div class="input-group">
@@ -180,30 +149,88 @@
     </div>
 
     <button class="btn-receipt" onclick="showReceipt()">Generate Receipt</button>
-    
-    <a href="https://wa.me/21628989927" target="_blank" class="btn-whatsapp">
-        WhatsApp Business
-    </a>
 
     <div id="receipt-area">
         <div class="receipt-header">
             <img src="1000010677.png" alt="Logo">
-            <div class="receipt-title">ROMA HOTEL - OFFICIAL RECEIPT</div>
+            <div class="receipt-title">ROMA HOTEL - BOOKING RECEIPT</div>
         </div>
         <div id="receipt-details"></div>
-        <div class="stamp">
-            <p style="font-size: 10px; margin: 0;">Authorized Signature</p>
-            <img src="1000010677.png" alt="Stamp">
-        </div>
-        <button onclick="window.print()" style="margin-top:10px; background:#000; color:#fff; width:100%;">Print / Save as PDF</button>
+        
+        <a id="whatsappLink" href="#" class="btn-confirm">
+            ✅ Confirm & Send to WhatsApp
+        </a>
+        
+        <button onclick="window.print()" style="margin-top:10px; background:#f0f0f0; color:#333; font-size:11px;">Print / Download</button>
     </div>
 </div>
 
 <script>
-    // تعيين تاريخ اليوم كخيار افتراضي في خانة التاريخ
     document.getElementById('arrivalDate').valueAsDate = new Date();
 
-    // تدوير الصور في الخلفية
+    function updateRoomDetails() {
+        const roomSelect = document.getElementById('roomType');
+        const selectedOption = roomSelect.options[roomSelect.selectedIndex];
+        document.getElementById('guests').value = selectedOption.getAttribute('data-guests');
+        calculate();
+    }
+
+    function calculate() {
+        const roomPrice = parseInt(document.getElementById('roomType').value);
+        const numDays = parseInt(document.getElementById('days').value) || 1;
+        document.getElementById('totalVal').innerText = roomPrice * numDays;
+    }
+
+    function showReceipt() {
+        const name = document.getElementById('custName').value;
+        const phone = document.getElementById('custPhone').value;
+        const arrival = document.getElementById('arrivalDate').value;
+        
+        if(!name || !phone || !arrival) { 
+            alert("Please fill in Name, Phone and Check-in Date"); 
+            return; 
+        }
+
+        const guests = document.getElementById('guests').value;
+        const days = document.getElementById('days').value;
+        const total = document.getElementById('totalVal').innerText;
+        const roomSelect = document.getElementById('roomType');
+        const roomName = roomSelect.options[roomSelect.selectedIndex].text.split('(')[0].trim();
+
+        // عرض البيانات في الوصل
+        const html = `
+            <div class="receipt-row"><span>Customer:</span> <strong>${name}</strong></div>
+            <div class="receipt-row"><span>Phone:</span> <span>${phone}</span></div>
+            <div class="receipt-row"><span>Check-in:</span> <span>${arrival}</span></div>
+            <div class="receipt-row"><span>Room:</span> <span>${roomName}</span></div>
+            <div class="receipt-row"><span>Guests:</span> <span>${guests}</span></div>
+            <div class="receipt-row"><span>Duration:</span> <span>${days} Day(s)</span></div>
+            <div class="receipt-row" style="font-weight:bold; margin-top:10px;">
+                <span>TOTAL:</span> <span>${total} TND</span>
+            </div>
+        `;
+
+        document.getElementById('receipt-details').innerHTML = html;
+        
+        // تجهيز رابط الواتساب بالرسالة التلقائية
+        const message = encodeURIComponent(
+            `🏨 *ROMA HOTEL - NEW BOOKING*\n\n` +
+            `👤 *Customer:* ${name}\n` +
+            `📞 *Phone:* ${phone}\n` +
+            `📅 *Check-in:* ${arrival}\n` +
+            `🛏️ *Room:* ${roomName}\n` +
+            `👥 *Guests:* ${guests}\n` +
+            `⏳ *Duration:* ${days} Day(s)\n` +
+            `💰 *Total Paid:* ${total} TND\n\n` +
+            `✅ I confirm my booking and agree to the terms.`
+        );
+        
+        document.getElementById('whatsappLink').href = `https://wa.me/21628989927?text=${message}`;
+        document.getElementById('receipt-area').style.display = 'block';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    // تدوير الصور الخلفية
     const slides = document.querySelectorAll('.slide');
     let current = 0;
     setInterval(() => {
@@ -211,45 +238,6 @@
         current = (current + 1) % slides.length;
         slides[current].classList.add('active');
     }, 4000);
-
-    // حساب المبلغ الإجمالي بدقة
-    function calculate() {
-        const roomPrice = parseInt(document.getElementById('roomType').value);
-        const numDays = parseInt(document.getElementById('days').value) || 1;
-        document.getElementById('totalVal').innerText = roomPrice * numDays;
-    }
-
-    // عرض وصل الخلاص
-    function showReceipt() {
-        const name = document.getElementById('custName').value;
-        const arrival = document.getElementById('arrivalDate').value;
-        if(!name || !arrival) { alert("Please fill in Name and Arrival Date"); return; }
-
-        const guests = document.getElementById('guests').value;
-        const days = document.getElementById('days').value;
-        const total = document.getElementById('totalVal').innerText;
-        const roomSelect = document.getElementById('roomType');
-        const roomName = roomSelect.options[roomSelect.selectedIndex].text.split('(')[0];
-
-        const html = `
-            <div class="receipt-row"><span>Receipt No:</span> <span>#${Date.now().toString().slice(-5)}</span></div>
-            <div class="receipt-row"><span>Date of Issue:</span> <span>${new Date().toLocaleDateString()}</span></div>
-            <hr>
-            <div class="receipt-row"><span>Customer:</span> <strong>${name}</strong></div>
-            <div class="receipt-row"><span>Check-in Date:</span> <span>${arrival}</span></div>
-            <div class="receipt-row"><span>Room Type:</span> <span>${roomName}</span></div>
-            <div class="receipt-row"><span>Duration:</span> <span>${days} Day(s)</span></div>
-            <div class="receipt-row"><span>Guests:</span> <span>${guests}</span></div>
-            <div class="receipt-row" style="border-top:2px solid #000; font-weight:bold; padding-top:5px; margin-top:10px;">
-                <span>TOTAL PAID:</span> <span>${total} TND</span>
-            </div>
-            <p style="font-size:11px; text-align:center; color:#555; margin-top:10px;">Price includes Continental Breakfast</p>
-        `;
-
-        document.getElementById('receipt-details').innerHTML = html;
-        document.getElementById('receipt-area').style.display = 'block';
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-    }
 </script>
 
 </body>
