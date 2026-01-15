@@ -1,244 +1,146 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Roma Hotel - Booking System</title>
+    <title>MAHER | THE VAULT</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
     <style>
-        :root {
-            --gold: #d4af37;
-            --glass: rgba(0, 0, 0, 0.9);
-        }
-
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            color: #fff;
-            background: #000;
-        }
-
-        #bg-slider {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            z-index: -1;
-        }
-
-        .slide {
-            position: absolute; width: 100%; height: 100%;
-            background-size: cover; background-position: center;
-            opacity: 0; transition: opacity 2s ease-in-out;
-        }
-
-        .slide.active { opacity: 0.5; }
-
-        .container {
-            background: var(--glass);
-            padding: 25px;
-            border-radius: 15px;
-            border: 1px solid var(--gold);
-            width: 90%;
-            max-width: 400px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-        }
-
-        .logo-text {
-            font-size: 26px; font-weight: bold; color: var(--gold);
-            text-transform: uppercase; margin-bottom: 20px;
-            border-bottom: 2px solid var(--gold); display: inline-block;
-        }
-
-        .input-group { text-align: left; margin-bottom: 12px; }
-        label { display: block; margin-bottom: 5px; font-size: 11px; color: var(--gold); font-weight: bold; text-transform: uppercase; }
-        
-        input, select {
-            width: 100%; padding: 10px; border-radius: 6px;
-            border: 1px solid #444; background: #fff; color: #333;
-            font-size: 14px; box-sizing: border-box;
-        }
-
-        input:read-only { background-color: #f0f0f0; }
-
-        .total-box {
-            background: rgba(212, 175, 55, 0.15);
-            border: 1px dashed var(--gold); padding: 12px;
-            margin: 15px 0; border-radius: 6px;
-        }
-
-        .total-box span { font-size: 22px; font-weight: bold; color: var(--gold); }
-
-        button, .btn-confirm {
-            width: 100%; padding: 12px; border: none; border-radius: 6px;
-            font-weight: bold; cursor: pointer; font-size: 15px; margin-bottom: 10px;
-            display: block; text-decoration: none; text-align: center;
-        }
-
-        .btn-receipt { background: var(--gold); color: #000; }
-        .btn-confirm { background: #25D366; color: white; margin-top: 15px; }
-
-        #receipt-area {
-            display: none; background: #fff; color: #000;
-            padding: 20px; margin-top: 20px; border: 2px solid #000; text-align: left;
-        }
-
-        .receipt-header { text-align: center; margin-bottom: 15px; }
-        .receipt-header img { width: 45px; }
-        .receipt-title { font-size: 17px; font-weight: bold; border-bottom: 2px solid #000; }
-        .receipt-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; border-bottom: 1px solid #eee; }
-
-        @media print {
-            body * { visibility: hidden; }
-            #receipt-area, #receipt-area * { visibility: visible; }
-            #receipt-area { position: absolute; left: 0; top: 0; width: 100%; }
-        }
+        body { background: #000; color: #00ff41; font-family: 'Courier New', monospace; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; text-align: center; }
+        .vault { border: 2px solid #00ff41; padding: 30px; width: 350px; box-shadow: 0 0 20px rgba(0,255,65,0.2); }
+        input, button { width: 100%; padding: 12px; margin: 10px 0; background: #000; border: 1px solid #00ff41; color: #fff; font-family: inherit; }
+        button { background: #00ff41; color: #000; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:disabled { background: #333; color: #666; cursor: not-allowed; }
+        .hidden { display: none; }
+        .timer { font-size: 2.5rem; color: #ff3e3e; margin: 10px 0; }
     </style>
 </head>
 <body>
 
-<div id="bg-slider">
-    <div class="slide active" style="background-image: url('1000010696.jpg')"></div>
-    <div class="slide" style="background-image: url('1000010687.jpg')"></div>
-    <div class="slide" style="background-image: url('1000010681.jpg')"></div>
-</div>
+<div class="vault">
+    <h1>MAHER</h1>
+    <div id="status" style="font-size: 0.8rem; margin-bottom: 10px;">STATUS: LOCKED</div>
 
-<div class="container">
-    <div class="logo-text">ROMA HOTEL</div>
-
-    <div class="input-group">
-        <label>Customer Name</label>
-        <input type="text" id="custName" placeholder="Full Name">
+    <div id="step-pay">
+        <p>بروتوكول العبور: 1 DT</p>
+        <input type="text" id="user-code" placeholder="أدخل الكود (D17 أو Ticket)">
+        <button onclick="requestAccess()">طلب تفعيل الحساب</button>
     </div>
 
-    <div class="input-group">
-        <label>Customer Phone Number</label>
-        <input type="tel" id="custPhone" placeholder="Ex: +216 12345678">
+    <div id="step-wait" class="hidden">
+        <p>جاري فحص الكود يدوياً من قبل الإدارة...</p>
+        <div style="font-size: 2rem; animation: blink 1s infinite;">⚙️</div>
+        <p style="font-size: 0.7rem;">بمجرد التأكد من الدفع، ستفتح لك اللعبة تلقائياً هنا.</p>
     </div>
 
-    <div class="input-group">
-        <label>Check-in Date</label>
-        <input type="date" id="arrivalDate">
+    <div id="step-profile" class="hidden">
+        <div class="timer" id="timer">15:00</div>
+        <p>أكمل بيانات النخبة فوراً</p>
+        <input type="text" id="alias" placeholder="الاسم المستعار">
+        <input type="text" id="phone" placeholder="رقم الهاتف">
+        <button onclick="confirmProfile()">تأمين المحفظة</button>
     </div>
 
-    <div class="input-group">
-        <label>Room Type</label>
-        <select id="roomType" onchange="updateRoomDetails()">
-            <option value="50" data-guests="1">Single Room (50 TND)</option>
-            <option value="80" data-guests="2">Double Room (80 TND)</option>
-            <option value="120" data-guests="3">Triple Room (120 TND)</option>
-            <option value="160" data-guests="4">Quadruple Room (160 TND)</option>
-            <option value="200" data-guests="5">Family Room (200 TND)</option>
-        </select>
-    </div>
-
-    <div class="input-group">
-        <label>Number of Guests</label>
-        <input type="number" id="guests" value="1" readonly>
-    </div>
-
-    <div class="input-group">
-        <label>Number of Days</label>
-        <input type="number" id="days" min="1" value="1" oninput="calculate()">
-    </div>
-
-    <div class="total-box">
-        Total Amount: <span id="totalVal">50</span> TND
-    </div>
-
-    <button class="btn-receipt" onclick="showReceipt()">Generate Receipt</button>
-
-    <div id="receipt-area">
-        <div class="receipt-header">
-            <img src="1000010677.png" alt="Logo">
-            <div class="receipt-title">ROMA HOTEL - BOOKING RECEIPT</div>
+    <div id="step-game" class="hidden">
+        <div style="display:flex; justify-content:space-around; margin-bottom:20px; border-bottom:1px solid #333; padding-bottom:10px;">
+            <div>رصيد: <span id="balance">1.000</span> DT</div>
+            <div>نقاط: <span id="points">0</span></div>
         </div>
-        <div id="receipt-details"></div>
-        
-        <a id="whatsappLink" href="#" class="btn-confirm">
-            ✅ Confirm & Send to WhatsApp
-        </a>
-        
-        <button onclick="window.print()" style="margin-top:10px; background:#f0f0f0; color:#333; font-size:11px;">Print / Download</button>
+        <p>فك التشفير اليومي</p>
+        <div id="display" style="font-size: 2.5rem; background:#111; padding:20px; margin:10px 0;">000000</div>
+        <button onclick="playGame()" id="play-btn">بدء المحاولة</button>
     </div>
 </div>
 
 <script>
-    document.getElementById('arrivalDate').valueAsDate = new Date();
+    const firebaseConfig = {
+        databaseURL: "https://m-token-5ce65-default-rtdb.europe-west1.firebasedatabase.app/"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
 
-    function updateRoomDetails() {
-        const roomSelect = document.getElementById('roomType');
-        const selectedOption = roomSelect.options[roomSelect.selectedIndex];
-        document.getElementById('guests').value = selectedOption.getAttribute('data-guests');
-        calculate();
+    let uId = "User_" + Math.floor(Math.random() * 10000);
+    let timerInterval;
+
+    // المرحلة 1: طلب الدخول
+    function requestAccess() {
+        const c = document.getElementById('user-code').value;
+        if(c.length < 5) return alert("الكود قصير جداً");
+
+        // إرسال الطلب وحالته "غير مقبول"
+        db.ref('active_requests/' + uId).set({
+            code: c,
+            approved: false // هنا السر: المستخدم ينتظر حتى تغيرها أنت لـ true
+        });
+
+        document.getElementById('step-pay').classList.add('hidden');
+        document.getElementById('step-wait').classList.remove('hidden');
+
+        // مراقبة التغيير في Firebase
+        db.ref('active_requests/' + uId + '/approved').on('value', (snap) => {
+            if(snap.val() === true) {
+                document.getElementById('step-wait').classList.add('hidden');
+                document.getElementById('step-profile').classList.remove('hidden');
+                startTimer();
+            }
+        });
     }
 
-    function calculate() {
-        const roomPrice = parseInt(document.getElementById('roomType').value);
-        const numDays = parseInt(document.getElementById('days').value) || 1;
-        document.getElementById('totalVal').innerText = roomPrice * numDays;
+    // المرحلة 2: المؤقت
+    function startTimer() {
+        let sec = 15 * 60;
+        timerInterval = setInterval(() => {
+            let m = Math.floor(sec / 60);
+            let s = sec % 60;
+            document.getElementById('timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+            if(sec <= 0) { clearInterval(timerInterval); location.reload(); }
+            sec--;
+        }, 1000);
     }
 
-    function showReceipt() {
-        const name = document.getElementById('custName').value;
-        const phone = document.getElementById('custPhone').value;
-        const arrival = document.getElementById('arrivalDate').value;
-        
-        if(!name || !phone || !arrival) { 
-            alert("Please fill in Name, Phone and Check-in Date"); 
-            return; 
-        }
+    // المرحلة 3: حفظ البيانات
+    function confirmProfile() {
+        const a = document.getElementById('alias').value;
+        const p = document.getElementById('phone').value;
+        if(!a || !p) return alert("البيانات ناقصة");
 
-        const guests = document.getElementById('guests').value;
-        const days = document.getElementById('days').value;
-        const total = document.getElementById('totalVal').innerText;
-        const roomSelect = document.getElementById('roomType');
-        const roomName = roomSelect.options[roomSelect.selectedIndex].text.split('(')[0].trim();
-
-        // عرض البيانات في الوصل
-        const html = `
-            <div class="receipt-row"><span>Customer:</span> <strong>${name}</strong></div>
-            <div class="receipt-row"><span>Phone:</span> <span>${phone}</span></div>
-            <div class="receipt-row"><span>Check-in:</span> <span>${arrival}</span></div>
-            <div class="receipt-row"><span>Room:</span> <span>${roomName}</span></div>
-            <div class="receipt-row"><span>Guests:</span> <span>${guests}</span></div>
-            <div class="receipt-row"><span>Duration:</span> <span>${days} Day(s)</span></div>
-            <div class="receipt-row" style="font-weight:bold; margin-top:10px;">
-                <span>TOTAL:</span> <span>${total} TND</span>
-            </div>
-        `;
-
-        document.getElementById('receipt-details').innerHTML = html;
+        db.ref('confirmed_members/' + uId).set({ alias: a, phone: p, total_points: 0 });
         
-        // تجهيز رابط الواتساب بالرسالة التلقائية
-        const message = encodeURIComponent(
-            `🏨 *ROMA HOTEL - NEW BOOKING*\n\n` +
-            `👤 *Customer:* ${name}\n` +
-            `📞 *Phone:* ${phone}\n` +
-            `📅 *Check-in:* ${arrival}\n` +
-            `🛏️ *Room:* ${roomName}\n` +
-            `👥 *Guests:* ${guests}\n` +
-            `⏳ *Duration:* ${days} Day(s)\n` +
-            `💰 *Total Paid:* ${total} TND\n\n` +
-            `✅ I confirm my booking and agree to the terms.`
-        );
-        
-        document.getElementById('whatsappLink').href = `https://wa.me/21628989927?text=${message}`;
-        document.getElementById('receipt-area').style.display = 'block';
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        clearInterval(timerInterval);
+        document.getElementById('step-profile').classList.add('hidden');
+        document.getElementById('step-game').classList.remove('hidden');
+        document.getElementById('status').innerText = "STATUS: GRANTED";
+        document.getElementById('status').style.color = "#00ff41";
     }
 
-    // تدوير الصور الخلفية
-    const slides = document.querySelectorAll('.slide');
-    let current = 0;
-    setInterval(() => {
-        slides[current].classList.remove('active');
-        current = (current + 1) % slides.length;
-        slides[current].classList.add('active');
-    }, 4000);
+    // المرحلة 4: اللعبة (محاولة واحدة فقط)
+    function playGame() {
+        const btn = document.getElementById('play-btn');
+        const disp = document.getElementById('display');
+        btn.disabled = true; // منع الضغط المتكرر
+        
+        let counter = 0;
+        let spin = setInterval(() => {
+            disp.innerText = Math.floor(Math.random() * 900000);
+            counter++;
+        }, 50);
+
+        setTimeout(() => {
+            clearInterval(spin);
+            let p = Math.floor(Math.random() * 100) + 10;
+            disp.innerText = "+" + p + " PTS";
+            document.getElementById('points').innerText = p;
+            
+            // حفظ النقاط في قاعدة البيانات لكي لا تضيع
+            db.ref('confirmed_members/' + uId + '/total_points').set(p);
+            
+            btn.innerText = "انتهت محاولة اليوم";
+        }, 2000);
+    }
 </script>
 
+<style>
+    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+</style>
 </body>
 </html>
